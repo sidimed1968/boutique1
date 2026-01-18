@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر موريتانيا الإلكتروني | E-Commerce Mauritanie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap');
+        
+        * {
+            font-family: 'Cairo', 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        [dir="rtl"] {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        [dir="ltr"] {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .mauritania-gradient {
+            background: linear-gradient(135deg, #196B3E 0%, #FFD700 50%, #C1272D 100%);
+        }
+
+        .mauritania-green { background-color: #196B3E; }
+        .mauritania-yellow { background-color: #FFD700; }
+        .mauritania-red { background-color: #C1272D; }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+        .product-image {
+            object-fit: cover;
+            height: 200px;
+            width: 100%;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #196B3E;
+            color: #196B3E;
+            font-weight: bold;
+        }
+
+        .badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #C1272D;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #196B3E;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #196B3E;
+            ring: 2px;
+            ring-color: #196B3E;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-left: 4px solid #196B3E;
+        }
+
+        .promo-badge {
+            background: linear-gradient(135deg, #C1272D 0%, #FF6B6B 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .discount-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #C1272D;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .search-highlight {
+            background-color: #FFD700;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100" id="mainBody">
+
+    <!-- Header Navigation -->
+    <header class="mauritania-gradient shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <h1 class="text-white text-2xl font-bold" id="siteName">متجر موريتانيا</h1>
+                    <button onclick="toggleLanguage()" class="bg-white text-green-800 px-4 py-2 rounded-lg hover:bg-gray-100 font-semibold">
+                        <span id="langBtn">FR</span>
+                    </button>
+                </div>
+                <nav class="flex items-center space-x-6 space-x-reverse">
+                    <button onclick="showPage('home')" class="text-white hover:text-yellow-300 font-semibold" id="navHome">الرئيسية</button>
+                    <button onclick="showPage('products')" class="text-white hover:text-yellow-300 font-semibold" id="navProducts">المنتجات</button>
+                    <button onclick="showAdminLogin()" class="text-white hover:text-yellow-300 font-semibold" id="navAdmin">الإدارة</button>
+                    <button onclick="toggleCart()" class="relative bg-white text-green-800 px-4 py-2 rounded-lg hover:bg-gray-100 font-semibold">
+                        <span id="cartBtn">🛒 السلة</span>
+                        <span id="cartBadge" class="badge hidden">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <section class="mauritania-gradient text-white py-20">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-5xl font-bold mb-4 fade-in" id="heroTitle">مرحباً بكم في متجر موريتانيا الإلكتروني</h2>
+                <p class="text-xl mb-8 fade-in" id="heroDesc">أفضل المنتجات بأسعار منافسة</p>
+                <button onclick="showPage('products')" class="bg-white text-green-800 px-8 py-3 rounded-lg text-lg font-bold hover:bg-gray-100 shadow-lg" id="heroBtn">
+                    تصفح المنتجات
+                </button>
+            </div>
+        </section>
+
+        <section class="container mx-auto px-4 py-12">
+            <h3 class="text-3xl font-bold mb-8 text-center" id="featuredTitle">المنتجات المميزة</h3>
+            <div id="featuredProducts" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Featured products will be loaded here -->
+            </div>
+        </section>
+
+        <section class="bg-white py-12">
+            <div class="container mx-auto px-4">
+                <h3 class="text-3xl font-bold mb-8 text-center" id="whyUsTitle">لماذا نحن؟</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-6 card-hover bg-gray-50 rounded-lg">
+                        <div class="text-5xl mb-4">🚚</div>
+                        <h4 class="text-xl font-bold mb-2" id="feature1Title">توصيل سريع</h4>
+                        <p id="feature1Desc">نصل إليك في أسرع وقت ممكن</p>
+                    </div>
+                    <div class="text-center p-6 card-hover bg-gray-50 rounded-lg">
+                        <div class="text-5xl mb-4">💯</div>
+                        <h4 class="text-xl font-bold mb-2" id="feature2Title">جودة مضمونة</h4>
+                        <p id="feature2Desc">منتجات أصلية 100%</p>
+                    </div>
+                    <div class="text-center p-6 card-hover bg-gray-50 rounded-lg">
+                        <div class="text-5xl mb-4">💰</div>
+                        <h4 class="text-xl font-bold mb-2" id="feature3Title">أسعار تنافسية</h4>
+                        <p id="feature3Desc">أفضل الأسعار في السوق</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Products Page -->
+    <div id="productsPage" class="page hidden">
+        <div class="container mx-auto px-4 py-8">
+            <h2 class="text-4xl font-bold mb-8" id="productsTitle">جميع المنتجات</h2>
+            
+            <!-- Search and Filter -->
+            <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." class="px-4 py-2 border rounded-lg w-full">
+                    <select id="categoryFilter" class="px-4 py-2 border rounded-lg w-full">
+                        <option value="">جميع الفئات</option>
+                    </select>
+                    <select id="sortFilter" class="px-4 py-2 border rounded-lg w-full">
+                        <option value="name" id="sortName">الاسم</option>
+                        <option value="price-asc" id="sortPriceAsc">السعر: من الأقل للأعلى</option>
+                        <option value="price-desc" id="sortPriceDesc">السعر: من الأعلى للأقل</option>
+                    </select>
+                    <button onclick="applyFilters()" class="mauritania-green text-white px-6 py-2 rounded-lg hover:opacity-90 font-semibold" id="filterBtn">
+                        تطبيق
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 fade-in">
+            <h3 class="text-2xl font-bold mb-6" id="adminLoginTitle">تسجيل دخول المدير</h3>
+            <input type="password" id="adminPin" placeholder="أدخل رمز PIN" class="w-full px-4 py-3 border rounded-lg mb-4" maxlength="4">
+            <div class="flex space-x-4 space-x-reverse">
+                <button onclick="verifyAdmin()" class="flex-1 mauritania-green text-white px-6 py-3 rounded-lg hover:opacity-90 font-semibold" id="loginBtn">
+                    دخول
+                </button>
+                <button onclick="closeAdminLogin()" class="flex-1 bg-gray-300 text-gray-800 px-6 py-3 rounded-lg hover:bg-gray-400 font-semibold" id="cancelBtn">
+                    إلغاء
+                </button>
+            </div>
+            <p class="text-sm text-gray-600 mt-4 text-center" id="pinHint">رمز PIN الافتراضي: 1234</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminPage" class="page hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-bold" id="dashboardTitle">لوحة التحكم</h2>
+                <button onclick="logoutAdmin()" class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 font-semibold" id="logoutBtn">
+                    تسجيل خروج
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-white rounded-lg shadow-md mb-8">
+                <div class="flex border-b">
+                    <button onclick="showAdminTab('stats')" class="flex-1 px-6 py-4 font-semibold tab-active" id="tabStats">الإحصائيات</button>
+                    <button onclick="showAdminTab('products')" class="flex-1 px-6 py-4 font-semibold" id="tabProducts">المنتجات</button>
+                    <button onclick="showAdminTab('promotions')" class="flex-1 px-6 py-4 font-semibold" id="tabPromotions">الترويجات</button>
+                    <button onclick="showAdminTab('audit')" class="flex-1 px-6 py-4 font-semibold" id="tabAudit">سجل العمليات</button>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="adminStatsTab" class="admin-tab">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card p-6 rounded-lg shadow-md">
+                        <h4 class="text-gray-600 mb-2" id="statTotalProducts">إجمالي المنتجات</h4>
+                        <p class="text-4xl font-bold text-green-800" id="totalProductsCount">0</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg shadow-md">
+                        <h4 class="text-gray-600 mb-2" id="statTotalSales">إجمالي المبيعات</h4>
+                        <p class="text-4xl font-bold text-green-800" id="totalSalesCount">0</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg shadow-md">
+                        <h4 class="text-gray-600 mb-2" id="statRevenue">الإيرادات</h4>
+                        <p class="text-4xl font-bold text-green-800" id="totalRevenue">0</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg shadow-md">
+                        <h4 class="text-gray-600 mb-2" id="statActivePromotions">العروض النشطة</h4>
+                        <p class="text-4xl font-bold text-green-800" id="activePromotionsCount">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4" id="topProductsTitle">أفضل المنتجات مبيعاً</h3>
+                    <div id="topProductsList" class="space-y-4">
+                        <!-- Top products will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Management Tab -->
+            <div id="adminProductsTab" class="admin-tab hidden">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold" id="manageProductsTitle">إدارة المنتجات</h3>
+                        <div class="flex space-x-4 space-x-reverse">
+                            <button onclick="showAddProductModal()" class="mauritania-green text-white px-6 py-2 rounded-lg hover:opacity-90 font-semibold" id="addProductBtn">
+                                ➕ إضافة منتج
+                            </button>
+                            <button onclick="exportData()" class="mauritania-yellow text-gray-800 px-6 py-2 rounded-lg hover:opacity-90 font-semibold" id="exportBtn">
+                                📥 تصدير
+                            </button>
+                            <button onclick="document.getElementById('importFile').click()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-semibold" id="importBtn">
+                                📤 استيراد
+                            </button>
+                            <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                        </div>
+                    </div>
+                    <input type="text" id="adminSearchInput" placeholder="ابحث في المنتجات..." class="w-full px-4 py-2 border rounded-lg" oninput="filterAdminProducts()">
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <table class="w-full">
+                        <thead class="mauritania-green text-white">
+                            <tr>
+                                <th class="px-6 py-3 text-right" id="thImage">الصورة</th>
+                                <th class="px-6 py-3 text-right" id="thName">الاسم</th>
+                                <th class="px-6 py-3 text-right" id="thCategory">الفئة</th>
+                                <th class="px-6 py-3 text-right" id="thPrice">السعر</th>
+                                <th class="px-6 py-3 text-right" id="thStock">المخزون</th>
+                                <th class="px-6 py-3 text-right" id="thDiscount">الخصم</th>
+                                <th class="px-6 py-3 text-right" id="thActions">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsTable">
+                            <!-- Products table will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Promotions Tab -->
+            <div id="adminPromotionsTab" class="admin-tab hidden">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold" id="managePromotionsTitle">إدارة الترويجات والعروض</h3>
+                        <button onclick="showAddPromotionModal()" class="mauritania-green text-white px-6 py-2 rounded-lg hover:opacity-90 font-semibold" id="addPromotionBtn">
+                            ➕ إضافة عرض
+                        </button>
+                    </div>
+                </div>
+
+                <div id="promotionsList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Promotions will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Audit Log Tab -->
+            <div id="adminAuditTab" class="admin-tab hidden">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold mb-4" id="auditLogTitle">سجل العمليات والتعديلات</h3>
+                    <div id="auditLogList" class="space-y-4">
+                        <!-- Audit log will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center overflow-y-auto">
+        <div class="bg-white rounded-lg p-8 max-w-2xl w-full mx-4 my-8 fade-in">
+            <h3 class="text-2xl font-bold mb-6" id="productModalTitle">إضافة منتج جديد</h3>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelNameAr">الاسم (عربي)</label>
+                        <input type="text" id="productNameAr" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelNameFr">الاسم (فرنسي)</label>
+                        <input type="text" id="productNameFr" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelCategory">الفئة</label>
+                        <input type="text" id="productCategory" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPrice">السعر (MRU)</label>
+                        <input type="number" id="productPrice" required min="0" step="0.01" class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelStock">المخزون</label>
+                        <input type="number" id="productStock" required min="0" class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelDiscount">الخصم (%)</label>
+                        <input type="number" id="productDiscount" min="0" max="100" step="1" class="w-full px-4 py-2 border rounded-lg" value="0">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block mb-2 font-semibold" id="labelDescAr">الوصف (عربي)</label>
+                        <textarea id="productDescAr" rows="3" class="w-full px-4 py-2 border rounded-lg"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block mb-2 font-semibold" id="labelDescFr">الوصف (فرنسي)</label>
+                        <textarea id="productDescFr" rows="3" class="w-full px-4 py-2 border rounded-lg"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block mb-2 font-semibold" id="labelImage">رابط الصورة أو Base64</label>
+                        <input type="text" id="productImage" placeholder="https://... أو data:image/..." class="w-full px-4 py-2 border rounded-lg mb-2">
+                        <input type="file" id="productImageFile" accept="image/*" onchange="handleImageUpload(event)" class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                </div>
+                <input type="hidden" id="productId">
+                <div class="flex space-x-4 space-x-reverse mt-6">
+                    <button type="submit" class="flex-1 mauritania-green text-white px-6 py-3 rounded-lg hover:opacity-90 font-semibold" id="saveProductBtn">
+                        حفظ
+                    </button>
+                    <button type="button" onclick="closeProductModal()" class="flex-1 bg-gray-300 text-gray-800 px-6 py-3 rounded-lg hover:bg-gray-400 font-semibold" id="cancelProductBtn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Promotion Modal -->
+    <div id="promotionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 fade-in">
+            <h3 class="text-2xl font-bold mb-6" id="promotionModalTitle">إضافة عرض ترويجي</h3>
+            <form id="promotionForm" onsubmit="savePromotion(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPromoName">اسم العرض</label>
+                        <input type="text" id="promoName" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPromoDiscount">نسبة الخصم (%)</label>
+                        <input type="number" id="promoDiscount" required min="1" max="100" class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPromoStart">تاريخ البداية</label>
+                        <input type="date" id="promoStartDate" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPromoEnd">تاريخ النهاية</label>
+                        <input type="date" id="promoEndDate" required class="w-full px-4 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold" id="labelPromoProducts">المنتجات المشمولة</label>
+                        <select id="promoProducts" multiple class="w-full px-4 py-2 border rounded-lg" size="5">
+                            <!-- Products will be loaded here -->
+                        </select>
+                    </div>
+                </div>
+                <div class="flex space-x-4 space-x-reverse mt-6">
+                    <button type="submit" class="flex-1 mauritania-green text-white px-6 py-3 rounded-lg hover:opacity-90 font-semibold" id="savePromoBtn">
+                        حفظ
+                    </button>
+                    <button type="button" onclick="closePromotionModal()" class="flex-1 bg-gray-300 text-gray-800 px-6 py-3 rounded-lg hover:bg-gray-400 font-semibold" id="cancelPromoBtn">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cartSidebar" class="hidden fixed top-0 left-0 h-full w-96 bg-white shadow-2xl z-50 slide-in overflow-y-auto" style="right: 0; left: auto;">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold" id="cartTitle">سلة التسوق</h3>
+                <button onclick="toggleCart()" class="text-gray-600 hover:text-gray-800 text-2xl">✕</button>
+            </div>
+            <div id="cartItems" class="space-y-4 mb-6">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between mb-4">
+                    <span class="font-bold text-lg" id="totalLabel">المجموع:</span>
+                    <span class="font-bold text-lg text-green-800" id="cartTotal">0 MRU</span>
+                </div>
+                <button onclick="checkout()" class="w-full mauritania-green text-white px-6 py-3 rounded-lg hover:opacity-90 font-semibold" id="checkoutBtn">
+                    إتمام الطلب عبر WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mauritania-green text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2" id="footerText">© 2024 متجر موريتانيا الإلكتروني - جميع الحقوق محفوظة</p>
+            <p class="text-sm opacity-90" id="footerContact">للتواصل عبر WhatsApp: +222 XX XX XX XX</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global Variables
+        let currentLang = 'ar';
+        let products = [];
+        let cart = [];
+        let promotions = [];
+        let auditLog = [];
+        let isAdmin = false;
+        const ADMIN_PIN = '1234';
+        const WHATSAPP_NUMBER = '22200000000'; // Replace with actual number
+
+        // Translations
+        const translations = {
+            ar: {
+                siteName: 'متجر موريتانيا',
+                navHome: 'الرئيسية',
+                navProducts: 'المنتجات',
+                navAdmin: 'الإدارة',
+                cartBtn: '🛒 السلة',
+                heroTitle: 'مرحباً بكم في متجر موريتانيا الإلكتروني',
+                heroDesc: 'أفضل المنتجات بأسعار منافسة',
+                heroBtn: 'تصفح المنتجات',
+                featuredTitle: 'المنتجات المميزة',
+                whyUsTitle: 'لماذا نحن؟',
+                feature1Title: 'توصيل سريع',
+                feature1Desc: 'نصل إليك في أسرع وقت ممكن',
+                feature2Title: 'جودة مضمونة',
+                feature2Desc: 'منتجات أصلية 100%',
+                feature3Title: 'أسعار تنافسية',
+                feature3Desc: 'أفضل الأسعار في السوق',
+                productsTitle: 'جميع المنتجات',
+                searchInput: 'ابحث عن منتج...',
+                allCategories: 'جميع الفئات',
+                sortName: 'الاسم',
+                sortPriceAsc: 'السعر: من الأقل للأعلى',
+                sortPriceDesc: 'السعر: من الأعلى للأقل',
+                filterBtn: 'تطبيق',
+                addToCart: 'أضف للسلة',
+                adminLoginTitle: 'تسجيل دخول المدير',
+                pinPlaceholder: 'أدخل رمز PIN',
+                loginBtn: 'دخول',
+                cancelBtn: 'إلغاء',
+                pinHint: 'رمز PIN الافتراضي: 1234',
+                dashboardTitle: 'لوحة التحكم',
+                logoutBtn: 'تسجيل خروج',
+                tabStats: 'الإحصائيات',
+                tabProducts: 'المنتجات',
+                tabPromotions: 'الترويجات',
+                tabAudit: 'سجل العمليات',
+                statTotalProducts: 'إجمالي المنتجات',
+                statTotalSales: 'إجمالي المبيعات',
+                statRevenue: 'الإيرادات',
+                statActivePromotions: 'العروض النشطة',
+                topProductsTitle: 'أفضل المنتجات مبيعاً',
+                manageProductsTitle: 'إدارة المنتجات',
+                addProductBtn: '➕ إضافة منتج',
+                exportBtn: '📥 تصدير',
+                importBtn: '📤 استيراد',
+                adminSearchInput: 'ابحث في المنتجات...',
+                thImage: 'الصورة',
+                thName: 'الاسم',
+                thCategory: 'الفئة',
+                thPrice: 'السعر',
+                thStock: 'المخزون',
+                thDiscount: 'الخصم',
+                thActions: 'الإجراءات',
+                editBtn: 'تعديل',
+                deleteBtn: 'حذف',
+                productModalTitle: 'إضافة منتج جديد',
+                labelNameAr: 'الاسم (عربي)',
+                labelNameFr: 'الاسم (فرنسي)',
+                labelCategory: 'الفئة',
+                labelPrice: 'السعر (MRU)',
+                labelStock: 'المخزون',
+                labelDiscount: 'الخصم (%)',
+                labelDescAr: 'الوصف (عربي)',
+                labelDescFr: 'الوصف (فرنسي)',
+                labelImage: 'رابط الصورة أو Base64',
+                saveProductBtn: 'حفظ',
+                cancelProductBtn: 'إلغاء',
+                managePromotionsTitle: 'إدارة الترويجات والعروض',
+                addPromotionBtn: '➕ إضافة عرض',
+                promotionModalTitle: 'إضافة عرض ترويجي',
+                labelPromoName: 'اسم العرض',
+                labelPromoDiscount: 'نسبة الخصم (%)',
+                labelPromoStart: 'تاريخ البداية',
+                labelPromoEnd: 'تاريخ النهاية',
+                labelPromoProducts: 'المنتجات المشمولة',
+                savePromoBtn: 'حفظ',
+                cancelPromoBtn: 'إلغاء',
+                auditLogTitle: 'سجل العمليات والتعديلات',
+                cartTitle: 'سلة التسوق',
+                totalLabel: 'المجموع:',
+                checkoutBtn: 'إتمام الطلب عبر WhatsApp',
+                footerText: '© 2024 متجر موريتانيا الإلكتروني - جميع الحقوق محفوظة',
+                footerContact: 'للتواصل عبر WhatsApp: +222 XX XX XX XX',
+                outOfStock: 'نفذت الكمية',
+                currency: 'MRU',
+                active: 'نشط',
+                expired: 'منتهي',
+                noProducts: 'لا توجد منتجات',
+                emptyCart: 'السلة فارغة',
+                langBtn: 'FR'
+            },
+            fr: {
+                siteName: 'E-Commerce Mauritanie',
+                navHome: 'Accueil',
+                navProducts: 'Produits',
+                navAdmin: 'Administration',
+                cartBtn: '🛒 Panier',
+                heroTitle: 'Bienvenue sur E-Commerce Mauritanie',
+                heroDesc: 'Les meilleurs produits aux prix compétitifs',
+                heroBtn: 'Parcourir les produits',
+                featuredTitle: 'Produits en vedette',
+                whyUsTitle: 'Pourquoi nous?',
+                feature1Title: 'Livraison rapide',
+                feature1Desc: 'Nous vous livrons le plus rapidement possible',
+                feature2Title: 'Qualité garantie',
+                feature2Desc: 'Produits 100% authentiques',
+                feature3Title: 'Prix compétitifs',
+                feature3Desc: 'Les meilleurs prix du marché',
+                productsTitle: 'Tous les produits',
+                searchInput: 'Rechercher un produit...',
+                allCategories: 'Toutes les catégories',
+                sortName: 'Nom',
+                sortPriceAsc: 'Prix: croissant',
+                sortPriceDesc: 'Prix: décroissant',
+                filterBtn: 'Appliquer',
+                addToCart: 'Ajouter au panier',
+                adminLoginTitle: 'Connexion administrateur',
+                pinPlaceholder: 'Entrez le code PIN',
+                loginBtn: 'Connexion',
+                cancelBtn: 'Annuler',
+                pinHint: 'Code PIN par défaut: 1234',
+                dashboardTitle: 'Tableau de bord',
+                logoutBtn: 'Déconnexion',
+                tabStats: 'Statistiques',
+                tabProducts: 'Produits',
+                tabPromotions: 'Promotions',
+                tabAudit: 'Journal',
+                statTotalProducts: 'Total produits',
+                statTotalSales: 'Total ventes',
+                statRevenue: 'Revenus',
+                statActivePromotions: 'Promotions actives',
+                topProductsTitle: 'Produits les plus vendus',
+                manageProductsTitle: 'Gestion des produits',
+                addProductBtn: '➕ Ajouter produit',
+                exportBtn: '📥 Exporter',
+                importBtn: '📤 Importer',
+                adminSearchInput: 'Rechercher dans les produits...',
+                thImage: 'Image',
+                thName: 'Nom',
+                thCategory: 'Catégorie',
+                thPrice: 'Prix',
+                thStock: 'Stock',
+                thDiscount: 'Remise',
+                thActions: 'Actions',
+                editBtn: 'Modifier',
+                deleteBtn: 'Supprimer',
+                productModalTitle: 'Ajouter un nouveau produit',
+                labelNameAr: 'Nom (Arabe)',
+                labelNameFr: 'Nom (Français)',
+                labelCategory: 'Catégorie',
+                labelPrice: 'Prix (MRU)',
+                labelStock: 'Stock',
+                labelDiscount: 'Remise (%)',
+                labelDescAr: 'Description (Arabe)',
+                labelDescFr: 'Description (Français)',
+                labelImage: 'URL image ou Base64',
+                saveProductBtn: 'Enregistrer',
+                cancelProductBtn: 'Annuler',
+                managePromotionsTitle: 'Gestion des promotions',
+                addPromotionBtn: '➕ Ajouter promotion',
+                promotionModalTitle: 'Ajouter une promotion',
+                labelPromoName: 'Nom de la promotion',
+                labelPromoDiscount: 'Pourcentage de remise (%)',
+                labelPromoStart: 'Date de début',
+                labelPromoEnd: 'Date de fin',
+                labelPromoProducts: 'Produits concernés',
+                savePromoBtn: 'Enregistrer',
+                cancelPromoBtn: 'Annuler',
+                auditLogTitle: 'Journal des opérations',
+                cartTitle: 'Panier',
+                totalLabel: 'Total:',
+                checkoutBtn: 'Commander via WhatsApp',
+                footerText: '© 2024 E-Commerce Mauritanie - Tous droits réservés',
+                footerContact: 'Contact WhatsApp: +222 XX XX XX XX',
+                outOfStock: 'Rupture de stock',
+                currency: 'MRU',
+                active: 'Actif',
+                expired: 'Expiré',
+                noProducts: 'Aucun produit',
+                emptyCart: 'Panier vide',
+                langBtn: 'AR'
+            }
+        };
+
+        // Initialize App
+        function init() {
+            loadFromLocalStorage();
+            updateUI();
+            showPage('home');
+            initSampleData();
+        }
+
+        // Initialize Sample Data
+        function initSampleData() {
+            if (products.length === 0) {
+                products = [
+                    {
+                        id: 1,
+                        nameAr: 'هاتف ذكي سامسونج',
+                        nameFr: 'Smartphone Samsung',
+                        category: 'إلكترونيات',
+                        price: 15000,
+                        stock: 25,
+                        discount: 10,
+                        descAr: 'هاتف ذكي بمواصفات عالية',
+                        descFr: 'Smartphone haute performance',
+                        image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400',
+                        sales: 45
+                    },
+                    {
+                        id: 2,
+                        nameAr: 'حذاء رياضي نايكي',
+                        nameFr: 'Chaussures Nike',
+                        category: 'ملابس',
+                        price: 8000,
+                        stock: 30,
+                        discount: 15,
+                        descAr: 'حذاء رياضي مريح وعصري',
+                        descFr: 'Chaussures confortables et modernes',
+                        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',
+                        sales: 67
+                    },
+                    {
+                        id: 3,
+                        nameAr: 'ساعة ذكية آبل',
+                        nameFr: 'Apple Watch',
+                        category: 'إلكترونيات',
+                        price: 25000,
+                        stock: 15,
+                        discount: 0,
+                        descAr: 'ساعة ذكية بأحدث التقنيات',
+                        descFr: 'Montre intelligente avec dernière technologie',
+                        image: 'https://images.unsplash.com/photo-1434493907317-a46b5bbe7834?w=400',
+                        sales: 23
+                    },
+                    {
+                        id: 4,
+                        nameAr: 'حقيبة ظهر للسفر',
+                        nameFr: 'Sac à dos voyage',
+                        category: 'اكسسوارات',
+                        price: 3500,
+                        stock: 40,
+                        discount: 20,
+                        descAr: 'حقيبة متينة ومريحة للسفر',
+                        descFr: 'Sac résistant et confortable',
+                        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400',
+                        sales: 89
+                    },
+                    {
+                        id: 5,
+                        nameAr: 'سماعات بلوتوث',
+                        nameFr: 'Écouteurs Bluetooth',
+                        category: 'إلكترونيات',
+                        price: 5000,
+                        stock: 50,
+                        discount: 5,
+                        descAr: 'سماعات لاسلكية بجودة صوت ممتازة',
+                        descFr: 'Écouteurs sans fil qualité sonore excellent',
+                        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+                        sales: 112
+                    },
+                    {
+                        id: 6,
+                        nameAr: 'كاميرا كانون',
+                        nameFr: 'Caméra Canon',
+                        category: 'إلكترونيات',
+                        price: 35000,
+                        stock: 10,
+                        discount: 0,
+                        descAr: 'كاميرا احترافية لالتقاط أفضل الصور',
+                        descFr: 'Caméra professionnelle pour meilleures photos',
+                        image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400',
+                        sales: 15
+                    }
+                ];
+                saveToLocalStorage();
+            }
+        }
+
+        // Language Toggle
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            updateTranslations();
+            updateUI();
+        }
+
+        // Update Translations
+        function updateTranslations() {
+            const trans = translations[currentLang];
+            Object.keys(trans).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = trans[key];
+                    } else {
+                        element.textContent = trans[key];
+                    }
+                }
+            });
+            
+            // Update cart sidebar position
+            const cartSidebar = document.getElementById('cartSidebar');
+            if (currentLang === 'ar') {
+                cartSidebar.style.right = '0';
+                cartSidebar.style.left = 'auto';
+            } else {
+                cartSidebar.style.left = '0';
+                cartSidebar.style.right = 'auto';
+            }
+        }
+
+        // Page Navigation
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            
+            if (page === 'home') {
+                document.getElementById('homePage').classList.remove('hidden');
+                loadFeaturedProducts();
+            } else if (page === 'products') {
+                document.getElementById('productsPage').classList.remove('hidden');
+                loadProducts();
+                loadCategoryFilter();
+            } else if (page === 'admin') {
+                if (isAdmin) {
+                    document.getElementById('adminPage').classList.remove('hidden');
+                    showAdminTab('stats');
+                } else {
+                    showAdminLogin();
+                }
+            }
+        }
+
+        // Admin Login
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('adminPin').value = '';
+            document.getElementById('adminPin').focus();
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function verifyAdmin() {
+            const pin = document.getElementById('adminPin').value;
+            if (pin === ADMIN_PIN) {
+                isAdmin = true;
+                closeAdminLogin();
+                showPage('admin');
+                addAuditLog('تسجيل دخول المدير', 'Admin login successful');
+            } else {
+                alert(currentLang === 'ar' ? 'رمز PIN غير صحيح' : 'Code PIN incorrect');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            addAuditLog('تسجيل خروج المدير', 'Admin logout');
+            showPage('home');
+        }
+
+        // Admin Tabs
+        function showAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('[id^="tab"]').forEach(t => t.classList.remove('tab-active'));
+            
+            if (tab === 'stats') {
+                document.getElementById('adminStatsTab').classList.remove('hidden');
+                document.getElementById('tabStats').classList.add('tab-active');
+                updateStatistics();
+            } else if (tab === 'products') {
+                document.getElementById('adminProductsTab').classList.remove('hidden');
+                document.getElementById('tabProducts').classList.add('tab-active');
+                loadAdminProducts();
+            } else if (tab === 'promotions') {
+                document.getElementById('adminPromotionsTab').classList.remove('hidden');
+                document.getElementById('tabPromotions').classList.add('tab-active');
+                loadPromotions();
+            } else if (tab === 'audit') {
+                document.getElementById('adminAuditTab').classList.remove('hidden');
+                document.getElementById('tabAudit').classList.add('tab-active');
+                loadAuditLog();
+            }
+        }
+
+        // Load Featured Products
+        function loadFeaturedProducts() {
+            const container = document.getElementById('featuredProducts');
+            const featured = products.slice(0, 3);
+            
+            container.innerHTML = featured.map(product => {
+                const finalPrice = calculateFinalPrice(product);
+                return `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden card-hover fade-in">
+                        ${product.discount > 0 ? `<div class="discount-tag">-${product.discount}%</div>` : ''}
+                        <img src="${product.image}" alt="${currentLang === 'ar' ? product.nameAr : product.nameFr}" class="product-image">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg mb-2">${currentLang === 'ar' ? product.nameAr : product.nameFr}</h4>
+                            <p class="text-gray-600 mb-4">${currentLang === 'ar' ? product.descAr : product.descFr}</p>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    ${product.discount > 0 ? `<span class="text-gray-400 line-through text-sm">${product.price} MRU</span><br>` : ''}
+                                    <span class="text-xl font-bold text-green-800">${finalPrice} MRU</span>
+                                </div>
+                                <button onclick="addToCart(${product.id})" class="mauritania-green text-white px-4 py-2 rounded-lg hover:opacity-90">
+                                    ${translations[currentLang].addToCart}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load Products
+        function loadProducts() {
+            const container = document.getElementById('productsGrid');
+            
+            if (products.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-gray-600 py-12">${translations[currentLang].noProducts}</p>`;
+                return;
+            }
+            
+            container.innerHTML = products.map(product => {
+                const finalPrice = calculateFinalPrice(product);
+                return `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden card-hover fade-in">
+                        ${product.discount > 0 ? `<div class="discount-tag">-${product.discount}%</div>` : ''}
+                        <img src="${product.image}" alt="${currentLang === 'ar' ? product.nameAr : product.nameFr}" class="product-image">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg mb-2">${currentLang === 'ar' ? product.nameAr : product.nameFr}</h4>
+                            <p class="text-sm text-gray-600 mb-2">${product.category}</p>
+                            <p class="text-gray-600 mb-4 text-sm">${currentLang === 'ar' ? product.descAr : product.descFr}</p>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    ${product.discount > 0 ? `<span class="text-gray-400 line-through text-sm">${product.price} MRU</span><br>` : ''}
+                                    <span class="text-xl font-bold text-green-800">${finalPrice} MRU</span>
+                                </div>
+                                ${product.stock > 0 
+                                    ? `<button onclick="addToCart(${product.id})" class="mauritania-green text-white px-4 py-2 rounded-lg hover:opacity-90">
+                                        ${translations[currentLang].addToCart}
+                                    </button>`
+                                    : `<span class="text-red-600 font-semibold">${translations[currentLang].outOfStock}</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load Category Filter
+        function loadCategoryFilter() {
+            const select = document.getElementById('categoryFilter');
+            const categories = [...new Set(products.map(p => p.category))];
+            
+            select.innerHTML = `<option value="">${translations[currentLang].allCategories}</option>` +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        // Apply Filters
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            
+            let filtered = products.filter(p => {
+                const matchSearch = (currentLang === 'ar' ? p.nameAr : p.nameFr).toLowerCase().includes(search) ||
+                                  (currentLang === 'ar' ? p.descAr : p.descFr).toLowerCase().includes(search);
+                const matchCategory = !category || p.category === category;
+                return matchSearch && matchCategory;
+            });
+            
+            if (sort === 'name') {
+                filtered.sort((a, b) => (currentLang === 'ar' ? a.nameAr : a.nameFr).localeCompare(currentLang === 'ar' ? b.nameAr : b.nameFr));
+            } else if (sort === 'price-asc') {
+                filtered.sort((a, b) => calculateFinalPrice(a) - calculateFinalPrice(b));
+            } else if (sort === 'price-desc') {
+                filtered.sort((a, b) => calculateFinalPrice(b) - calculateFinalPrice(a));
+            }
+            
+            const container = document.getElementById('productsGrid');
+            container.innerHTML = filtered.map(product => {
+                const finalPrice = calculateFinalPrice(product);
+                return `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden card-hover fade-in">
+                        ${product.discount > 0 ? `<div class="discount-tag">-${product.discount}%</div>` : ''}
+                        <img src="${product.image}" alt="${currentLang === 'ar' ? product.nameAr : product.nameFr}" class="product-image">
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg mb-2">${currentLang === 'ar' ? product.nameAr : product.nameFr}</h4>
+                            <p class="text-sm text-gray-600 mb-2">${product.category}</p>
+                            <p class="text-gray-600 mb-4 text-sm">${currentLang === 'ar' ? product.descAr : product.descFr}</p>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    ${product.discount > 0 ? `<span class="text-gray-400 line-through text-sm">${product.price} MRU</span><br>` : ''}
+                                    <span class="text-xl font-bold text-green-800">${finalPrice} MRU</span>
+                                </div>
+                                ${product.stock > 0 
+                                    ? `<button onclick="addToCart(${product.id})" class="mauritania-green text-white px-4 py-2 rounded-lg hover:opacity-90">
+                                        ${translations[currentLang].addToCart}
+                                    </button>`
+                                    : `<span class="text-red-600 font-semibold">${translations[currentLang].outOfStock}</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Calculate Final Price
+        function calculateFinalPrice(product) {
+            return Math.round(product.price * (1 - product.discount / 100));
+        }
+
+        // Cart Functions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock === 0) return;
+            
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                if (existing.quantity < product.stock) {
+                    existing.quantity++;
+                } else {
+                    alert(currentLang === 'ar' ? 'لا يوجد مخزون كافٍ' : 'Stock insuffisant');
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: productId,
+                    quantity: 1
+                });
+            }
+            
+            updateCartUI();
+            saveToLocalStorage();
+            addAuditLog(`إضافة للسلة: ${product.nameAr}`, `Added to cart: ${product.nameFr}`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+            saveToLocalStorage();
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (!item || !product) return;
+            
+            item.quantity += change;
+            
+            if (item.quantity <= 0) {
+                removeFromCart(productId);
+            } else if (item.quantity > product.stock) {
+                item.quantity = product.stock;
+                alert(currentLang === 'ar' ? 'لا يوجد مخزون كافٍ' : 'Stock insuffisant');
+            }
+            
+            updateCartUI();
+            saveToLocalStorage();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('hidden');
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cartBadge');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                badge.textContent = totalItems;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            
+            const container = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-600 py-8">${translations[currentLang].emptyCart}</p>`;
+                document.getElementById('cartTotal').textContent = '0 MRU';
+                return;
+            }
+            
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.id);
+                if (!product) return '';
+                
+                const finalPrice = calculateFinalPrice(product);
+                const itemTotal = finalPrice * item.quantity;
+                total += itemTotal;
+                
+                return `
+                    <div class="flex items-center space-x-4 space-x-reverse bg-gray-50 p-4 rounded-lg">
+                        <img src="${product.image}" alt="${currentLang === 'ar' ? product.nameAr : product.nameFr}" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${currentLang === 'ar' ? product.nameAr : product.nameFr}</h4>
+                            <p class="text-sm text-gray-600">${finalPrice} MRU</p>
+                            <div class="flex items-center space-x-2 space-x-reverse mt-2">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-300 w-8 h-8 rounded hover:bg-gray-400">-</button>
+                                <span class="font-semibold px-3">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-300 w-8 h-8 rounded hover:bg-gray-400">+</button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-green-800">${itemTotal} MRU</p>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-600 hover:text-red-800 text-sm mt-2">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('cartTotal').textContent = `${total} MRU`;
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            let message = currentLang === 'ar' 
+                ? 'مرحباً، أود طلب المنتجات التالية:\n\n'
+                : 'Bonjour, je voudrais commander les produits suivants:\n\n';
+            
+            let total = 0;
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                const finalPrice = calculateFinalPrice(product);
+                const itemTotal = finalPrice * item.quantity;
+                total += itemTotal;
+                
+                message += `${currentLang === 'ar' ? product.nameAr : product.nameFr} x${item.quantity} = ${itemTotal} MRU\n`;
+            });
+            
+            message += `\n${currentLang === 'ar' ? 'المجموع' : 'Total'}: ${total} MRU`;
+            
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+            
+            // Update sales and stock
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                if (product) {
+                    product.sales = (product.sales || 0) + item.quantity;
+                    product.stock -= item.quantity;
+                }
+            });
+            
+            addAuditLog(`طلب عبر واتساب: ${total} MRU`, `WhatsApp order: ${total} MRU`);
+            cart = [];
+            updateCartUI();
+            saveToLocalStorage();
+        }
+
+        // Product Management
+        function showAddProductModal() {
+            document.getElementById('productModalTitle').textContent = translations[currentLang].addProductBtn;
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            document.getElementById('productModalTitle').textContent = translations[currentLang].editBtn;
+            document.getElementById('productId').value = product.id;
+            document.getElementById('productNameAr').value = product.nameAr;
+            document.getElementById('productNameFr').value = product.nameFr;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productDiscount').value = product.discount || 0;
+            document.getElementById('productDescAr').value = product.descAr || '';
+            document.getElementById('productDescFr').value = product.descFr || '';
+            document.getElementById('productImage').value = product.image || '';
+            
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        function saveProduct(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('productId').value;
+            const nameAr = document.getElementById('productNameAr').value;
+            const nameFr = document.getElementById('productNameFr').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const discount = parseInt(document.getElementById('productDiscount').value) || 0;
+            const descAr = document.getElementById('productDescAr').value;
+            const descFr = document.getElementById('productDescFr').value;
+            const image = document.getElementById('productImage').value || 'https://via.placeholder.com/400';
+            
+            if (id) {
+                // Edit existing
+                const product = products.find(p => p.id == id);
+                product.nameAr = nameAr;
+                product.nameFr = nameFr;
+                product.category = category;
+                product.price = price;
+                product.stock = stock;
+                product.discount = discount;
+                product.descAr = descAr;
+                product.descFr = descFr;
+                product.image = image;
+                
+                addAuditLog(`تعديل منتج: ${nameAr}`, `Product edited: ${nameFr}`);
+            } else {
+                // Add new
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({
+                    id: newId,
+                    nameAr,
+                    nameFr,
+                    category,
+                    price,
+                    stock,
+                    discount,
+                    descAr,
+                    descFr,
+                    image,
+                    sales: 0
+                });
+                
+                addAuditLog(`إضافة منتج: ${nameAr}`, `Product added: ${nameFr}`);
+            }
+            
+            saveToLocalStorage();
+            closeProductModal();
+            loadAdminProducts();
+            updateStatistics();
+        }
+
+        function deleteProduct(id) {
+            if (!confirm(currentLang === 'ar' ? 'هل تريد حذف هذا المنتج؟' : 'Voulez-vous supprimer ce produit?')) return;
+            
+            const product = products.find(p => p.id === id);
+            products = products.filter(p => p.id !== id);
+            
+            addAuditLog(`حذف منتج: ${product.nameAr}`, `Product deleted: ${product.nameFr}`);
+            saveToLocalStorage();
+            loadAdminProducts();
+            updateStatistics();
+        }
+
+        function loadAdminProducts() {
+            const tbody = document.getElementById('adminProductsTable');
+            
+            tbody.innerHTML = products.map(product => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <img src="${product.image}" alt="${product.nameAr}" class="w-16 h-16 object-cover rounded">
+                    </td>
+                    <td class="px-6 py-4">${currentLang === 'ar' ? product.nameAr : product.nameFr}</td>
+                    <td class="px-6 py-4">${product.category}</td>
+                    <td class="px-6 py-4 font-semibold">${product.price} MRU</td>
+                    <td class="px-6 py-4">${product.stock}</td>
+                    <td class="px-6 py-4">${product.discount}%</td>
+                    <td class="px-6 py-4">
+                        <button onclick="editProduct(${product.id})" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 mr-2">
+                            ${translations[currentLang].editBtn}
+                        </button>
+                        <button onclick="deleteProduct(${product.id})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">
+                            ${translations[currentLang].deleteBtn}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterAdminProducts() {
+            const search = document.getElementById('adminSearchInput').value.toLowerCase();
+            const filtered = products.filter(p => 
+                p.nameAr.toLowerCase().includes(search) || 
+                p.nameFr.toLowerCase().includes(search) ||
+                p.category.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('adminProductsTable');
+            tbody.innerHTML = filtered.map(product => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <img src="${product.image}" alt="${product.nameAr}" class="w-16 h-16 object-cover rounded">
+                    </td>
+                    <td class="px-6 py-4">${currentLang === 'ar' ? product.nameAr : product.nameFr}</td>
+                    <td class="px-6 py-4">${product.category}</td>
+                    <td class="px-6 py-4 font-semibold">${product.price} MRU</td>
+                    <td class="px-6 py-4">${product.stock}</td>
+                    <td class="px-6 py-4">${product.discount}%</td>
+                    <td class="px-6 py-4">
+                        <button onclick="editProduct(${product.id})" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 mr-2">
+                            ${translations[currentLang].editBtn}
+                        </button>
+                        <button onclick="deleteProduct(${product.id})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">
+                            ${translations[currentLang].deleteBtn}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Image Upload Handler
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('productImage').value = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Promotions
+        function showAddPromotionModal() {
+            document.getElementById('promotionModal').classList.remove('hidden');
+            document.getElementById('promotionForm').reset();
+            loadPromoProductsSelect();
+        }
+
+        function closePromotionModal() {
+            document.getElementById('promotionModal').classList.add('hidden');
+        }
+
+        function loadPromoProductsSelect() {
+            const select = document.getElementById('promoProducts');
+            select.innerHTML = products.map(p => 
+                `<option value="${p.id}">${currentLang === 'ar' ? p.nameAr : p.nameFr}</option>`
+            ).join('');
+        }
+
+        function savePromotion(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('promoName').value;
+            const discount = parseInt(document.getElementById('promoDiscount').value);
+            const startDate = document.getElementById('promoStartDate').value;
+            const endDate = document.getElementById('promoEndDate').value;
+            const selectedProducts = Array.from(document.getElementById('promoProducts').selectedOptions).map(o => parseInt(o.value));
+            
+            const newId = promotions.length > 0 ? Math.max(...promotions.map(p => p.id)) + 1 : 1;
+            promotions.push({
+                id: newId,
+                name,
+                discount,
+                startDate,
+                endDate,
+                products: selectedProducts,
+                active: true
+            });
+            
+            // Apply discount to products
+            selectedProducts.forEach(pid => {
+                const product = products.find(p => p.id === pid);
+                if (product) {
+                    product.discount = Math.max(product.discount, discount);
+                }
+            });
+            
+            addAuditLog(`إضافة عرض: ${name}`, `Promotion added: ${name}`);
+            saveToLocalStorage();
+            closePromotionModal();
+            loadPromotions();
+            updateStatistics();
+        }
+
+        function loadPromotions() {
+            const container = document.getElementById('promotionsList');
+            
+            if (promotions.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-gray-600 py-8">${currentLang === 'ar' ? 'لا توجد عروض' : 'Aucune promotion'}</p>`;
+                return;
+            }
+            
+            container.innerHTML = promotions.map(promo => {
+                const isActive = new Date(promo.endDate) >= new Date();
+                return `
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xl font-bold">${promo.name}</h4>
+                            <span class="promo-badge ${isActive ? 'bg-green-500' : 'bg-gray-500'}">
+                                ${isActive ? translations[currentLang].active : translations[currentLang].expired}
+                            </span>
+                        </div>
+                        <p class="text-2xl font-bold text-red-600 mb-2">${promo.discount}% ${currentLang === 'ar' ? 'خصم' : 'Remise'}</p>
+                        <p class="text-sm text-gray-600 mb-2">
+                            ${currentLang === 'ar' ? 'من' : 'Du'}: ${promo.startDate} 
+                            ${currentLang === 'ar' ? 'إلى' : 'au'}: ${promo.endDate}
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            ${promo.products.length} ${currentLang === 'ar' ? 'منتجات' : 'produits'}
+                        </p>
+                        <button onclick="deletePromotion(${promo.id})" class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full">
+                            ${translations[currentLang].deleteBtn}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deletePromotion(id) {
+            if (!confirm(currentLang === 'ar' ? 'هل تريد حذف هذا العرض؟' : 'Voulez-vous supprimer cette promotion?')) return;
+            
+            const promo = promotions.find(p => p.id === id);
+            promotions = promotions.filter(p => p.id !== id);
+            
+            addAuditLog(`حذف عرض: ${promo.name}`, `Promotion deleted: ${promo.name}`);
+            saveToLocalStorage();
+            loadPromotions();
+            updateStatistics();
+        }
+
+        // Statistics
+        function updateStatistics() {
+            document.getElementById('totalProductsCount').textContent = products.length;
+            
+            const totalSales = products.reduce((sum, p) => sum + (p.sales || 0), 0);
+            document.getElementById('totalSalesCount').textContent = totalSales;
+            
+            const revenue = products.reduce((sum, p) => sum + (p.sales || 0) * calculateFinalPrice(p), 0);
+            document.getElementById('totalRevenue').textContent = `${revenue} MRU`;
+            
+            const activePromos = promotions.filter(p => new Date(p.endDate) >= new Date()).length;
+            document.getElementById('activePromotionsCount').textContent = activePromos;
+            
+            // Top products
+            const topProducts = [...products]
+                .sort((a, b) => (b.sales || 0) - (a.sales || 0))
+                .slice(0, 5);
+            
+            document.getElementById('topProductsList').innerHTML = topProducts.map((p, i) => `
+                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <span class="text-2xl font-bold text-gray-400">#${i + 1}</span>
+                        <img src="${p.image}" alt="${p.nameAr}" class="w-12 h-12 object-cover rounded">
+                        <div>
+                            <p class="font-semibold">${currentLang === 'ar' ? p.nameAr : p.nameFr}</p>
+                            <p class="text-sm text-gray-600">${p.category}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-green-800">${p.sales || 0} ${currentLang === 'ar' ? 'مبيعات' : 'ventes'}</p>
+                        <p class="text-sm text-gray-600">${(p.sales || 0) * calculateFinalPrice(p)} MRU</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Audit Log
+        function addAuditLog(messageAr, messageFr) {
+            auditLog.unshift({
+                id: Date.now(),
+                messageAr,
+                messageFr,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Keep only last 100 entries
+            if (auditLog.length > 100) {
+                auditLog = auditLog.slice(0, 100);
+            }
+            
+            saveToLocalStorage();
+        }
+
+        function loadAuditLog() {
+            const container = document.getElementById('auditLogList');
+            
+            if (auditLog.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-600 py-8">${currentLang === 'ar' ? 'لا توجد سجلات' : 'Aucun journal'}</p>`;
+                return;
+            }
+            
+            container.innerHTML = auditLog.map(log => {
+                const date = new Date(log.timestamp);
+                const dateStr = date.toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'fr-FR');
+                const timeStr = date.toLocaleTimeString(currentLang === 'ar' ? 'ar-SA' : 'fr-FR');
+                
+                return `
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-semibold">${currentLang === 'ar' ? log.messageAr : log.messageFr}</p>
+                            <p class="text-sm text-gray-600">${dateStr} ${timeStr}</p>
+                        </div>
+                        <span class="text-gray-400">📋</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Import/Export
+        function exportData() {
+            const data = {
+                products,
+                promotions,
+                auditLog,
+                exportDate: new Date().toISOString()
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mauritania-shop-${Date.now()}.json`;
+            a.click();
+            
+            addAuditLog('تصدير البيانات', 'Data exported');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm(currentLang === 'ar' 
+                        ? 'هل تريد استيراد البيانات؟ سيتم استبدال البيانات الحالية.'
+                        : 'Voulez-vous importer les données? Les données actuelles seront remplacées.')) {
+                        
+                        if (data.products) products = data.products;
+                        if (data.promotions) promotions = data.promotions;
+                        if (data.auditLog) auditLog = data.auditLog;
+                        
+                        saveToLocalStorage();
+                        addAuditLog('استيراد البيانات', 'Data imported');
+                        loadAdminProducts();
+                        updateStatistics();
+                        
+                        alert(currentLang === 'ar' ? 'تم الاستيراد بنجاح' : 'Importation réussie');
+                    }
+                } catch (error) {
+                    alert(currentLang === 'ar' ? 'خطأ في الملف' : 'Erreur de fichier');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('mauritaniaShopProducts', JSON.stringify(products));
+            localStorage.setItem('mauritaniaShopCart', JSON.stringify(cart));
+            localStorage.setItem('mauritaniaShopPromotions', JSON.stringify(promotions));
+            localStorage.setItem('mauritaniaShopAuditLog', JSON.stringify(auditLog));
+        }
+
+        function loadFromLocalStorage() {
+            const savedProducts = localStorage.getItem('mauritaniaShopProducts');
+            const savedCart = localStorage.getItem('mauritaniaShopCart');
+            const savedPromotions = localStorage.getItem('mauritaniaShopPromotions');
+            const savedAuditLog = localStorage.getItem('mauritaniaShopAuditLog');
+            
+            if (savedProducts) products = JSON.parse(savedProducts);
+            if (savedCart) cart = JSON.parse(savedCart);
+            if (savedPromotions) promotions = JSON.parse(savedPromotions);
+            if (savedAuditLog) auditLog = JSON.parse(savedAuditLog);
+        }
+
+        // Update UI
+        function updateUI() {
+            updateTranslations();
+            updateCartUI();
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Auto-save every 30 seconds
+        setInterval(saveToLocalStorage, 30000);
+    </script>
+</body>
+</html>
